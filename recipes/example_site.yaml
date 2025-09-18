@@ -1,0 +1,45 @@
+# Minimal playbook to operate after you've solved CAPTCHA.
+# You can add/remove steps—this is just a template.
+
+# Optional: override the target URL (if you prefer to start elsewhere)
+# target_url: "https://example.com/doi-lookup"
+
+steps:
+  # 1) Ensure we’re on the right page/state
+  - action: wait_for
+    selector: input[name="doi"]        # <- change to your DOI input
+    timeout: 15000                     # ms
+
+  # 2) Type the DOI (the agent will substitute {{DOI}})
+  - action: type
+    selector: input[name="doi"]
+    text: "{{DOI}}"
+
+  # 3) Submit (choose ONE of these options)
+  - action: press
+    selector: input[name="doi"]
+    key: "Enter"
+
+  # OR:
+  # - action: click
+  #   selector: button[type="submit"]
+
+  # 4) Optional wait for render / JS
+  - action: sleep
+    seconds: 1.0
+
+  # 5) If there's a “View PDF” button/link, click it
+  - action: click_if_visible
+    selector: 'a:has-text("PDF"), button:has-text("PDF"), a:has-text("Full text"), button:has-text("Full text")'
+
+  # 6) Wait for PDF via network (content-type) OR for a .pdf link to appear
+  - action: wait_for_pdf
+    timeout: 15000
+
+  # 7) If no network-detected PDF, try clicking a known selector (fallback)
+  - action: click_if_visible
+    selector: 'a[href$=".pdf"], a:has-text("Download PDF")'
+
+  # 8) Wait again for PDF via network
+  - action: wait_for_pdf
+    timeout: 15000
